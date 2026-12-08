@@ -73,3 +73,47 @@ handleScroll(); // 페이지 중간에서 새로고침했을 때도 바로 맞�
 scrollTopBtn.addEventListener('click', () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
+
+// =========================================
+// e. 다크 모드 (상태 → 렌더링)
+// =========================================
+const themeToggle = document.querySelector('.theme-toggle');
+const THEME_KEY = 'theme'; // 로컬스토리지에 저장할 이름
+
+// 상태: 지금 테마. 저장된 값이 없으면 'light'
+let currentTheme = localStorage.getItem(THEME_KEY) || 'light';
+
+// 렌더링: 상태에 맞게 화면 바꾸기
+const applyTheme = (theme) => {
+  document.documentElement.setAttribute('data-theme', theme); // <html data-theme="dark">
+  themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
+};
+
+applyTheme(currentTheme); // 페이지가 열릴 때 저장된 테마 적용
+
+// 이벤트: 버튼 클릭 → 상태 변경 → 저장 → 렌더링
+themeToggle.addEventListener('click', () => {
+  currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem(THEME_KEY, currentTheme);
+  applyTheme(currentTheme);
+});
+
+// =========================================
+// f. 스크롤 애니메이션 (Intersection Observer)
+// =========================================
+const OBSERVER_THRESHOLD = 0.2; // 섹션이 20% 보이면 실행 (README에 적기)
+const sections = document.querySelectorAll('.section');
+
+// JS로 클래스를 붙이면, JS가 안 될 때도 내용은 그대로 보임
+sections.forEach((section) => section.classList.add('fade-in'));
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(({ isIntersecting, target }) => { // 구조분해 할당
+    if (isIntersecting) {
+      target.classList.add('visible');
+      observer.unobserve(target); // 한 번 나타나면 더 볼 필요 없음
+    }
+  });
+}, { threshold: OBSERVER_THRESHOLD });
+
+sections.forEach((section) => observer.observe(section));

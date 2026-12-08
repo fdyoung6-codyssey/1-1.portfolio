@@ -481,3 +481,19 @@ button {
     height: 260px;
   }
 }
+
+/* =========================================
+   15. 스크롤 애니메이션 (5단계)
+   ========================================= */
+/* 처음 상태: 투명하고 살짝 아래에 있음 */
+.fade-in {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+/* 화면에 들어오면 JS가 붙여 줄 클래스 */
+.fade-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
