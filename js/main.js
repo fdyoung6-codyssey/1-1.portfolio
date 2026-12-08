@@ -323,3 +323,31 @@ projectsFilter.addEventListener('click', (event) => {
   currentFilter = button.dataset.lang; // 상태 변경
   renderProjects();                    // 렌더링
 });
+
+// =========================================
+// 보너스: Hero 타이핑 효과
+// =========================================
+const heroTitle = document.querySelector('.hero-title');
+const TYPING_SPEED = 120;                 // 한 글자에 걸리는 시간 (ms)
+const fullText = heroTitle.textContent;   // HTML에 적힌 원래 문장: "I am 승주."
+
+// 화면 낭독기는 처음부터 문장 전체를 읽도록
+heroTitle.setAttribute('aria-label', fullText);
+
+// 제목 안을 "글자 자리 + 커서"로 바꾸기
+heroTitle.innerHTML = '<span class="typing-text"></span><span class="typing-cursor"></span>';
+const typingText = heroTitle.querySelector('.typing-text');
+
+// 상태: 지금까지 몇 글자를 보여 줬는지
+let typedCount = 0;
+
+const typeNext = () => {
+  typedCount += 1;                                        // 상태 변경
+  typingText.textContent = fullText.slice(0, typedCount); // 렌더링
+
+  if (typedCount < fullText.length) {
+    setTimeout(typeNext, TYPING_SPEED); // 120ms 뒤에 다음 글자
+  }
+};
+
+typeNext(); // 시작

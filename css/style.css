@@ -589,3 +589,24 @@ button {
   background-color: var(--color-primary);
   border-color: var(--color-primary);
 }
+
+/* =========================================
+   18. Hero 타이핑 효과 (보너스)
+   ========================================= */
+/* 글자 끝에서 깜빡이는 세로 막대 */
+.typing-cursor {
+  display: inline-block;
+  width: 3px;
+  height: 1em;                 /* 글자 높이만큼 */
+  margin-left: 4px;
+  vertical-align: -0.1em;      /* 글자 줄에 맞추기 */
+  background-color: var(--color-primary);
+  animation: blink 0.8s step-end infinite;
+}
+
+/* 0.8초마다 보였다 안 보였다 반복 */
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
