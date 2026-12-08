@@ -48,6 +48,7 @@ GitHub API로 내 저장소 목록을 불러와 Projects 섹션에 카드로 보
 1. **다크 모드**: 토글 클릭 → `currentTheme` 상태 변경 → `<html data-theme>` 변경 → 전체 색상 변경
 2. **GitHub API**: 호출 → `projectsState.status`가 loading / success / error / empty로 변경 → Projects 섹션 다시 그리기
 3. **문의 폼**: 입력 → 칸별 유효성 상태 변경 → 에러 메시지 표시 / 숨김
+4. **필터 (보너스)**: 버튼 클릭 → `currentFilter` 상태 변경 → 고른 언어의 카드만 다시 그리기
 
 ## 폴더 구조
 
