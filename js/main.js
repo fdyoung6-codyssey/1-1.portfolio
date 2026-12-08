@@ -117,3 +117,72 @@ const observer = new IntersectionObserver((entries) => {
 }, { threshold: OBSERVER_THRESHOLD });
 
 sections.forEach((section) => observer.observe(section));
+
+// =========================================
+// 6. 문의 폼 유효성 검사
+// =========================================
+const contactForm = document.querySelector('.contact-form');
+const nameInput = document.querySelector('#name');
+const emailInput = document.querySelector('#email');
+const messageInput = document.querySelector('#message');
+const formSuccess = document.querySelector('.form-success');
+const formInputs = [nameInput, emailInput, messageInput];
+
+// 이메일 형식: "글자@글자.글자"
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// 검사 규칙: 값을 받아서 에러 문구를 돌려줌 (문제없으면 빈 문자열 '')
+const validators = {
+  name: (value) => (value === '' ? '이름을 입력해 주세요.' : ''),
+  email: (value) => {
+    if (value === '') return '이메일을 입력해 주세요.';
+    if (!EMAIL_PATTERN.test(value)) return '이메일 형식이 올바르지 않습니다. (예: name@example.com)';
+    return '';
+  },
+  message: (value) => (value === '' ? '메시지를 입력해 주세요.' : ''),
+};
+
+// 렌더링: 에러 문구를 입력칸 아래에 표시하거나 지우기
+const showError = (input, errorMessage) => {
+  const group = input.closest('.form-group');
+  const errorEl = group.querySelector('.error-message');
+  errorEl.textContent = errorMessage;
+
+  if (errorMessage) {
+    group.classList.add('invalid');
+  } else {
+    group.classList.remove('invalid');
+  }
+};
+
+// 입력칸 하나 검사 → 통과하면 true
+const validateField = (input) => {
+  const value = input.value.trim();
+  const errorMessage = validators[input.name](value);
+  showError(input, errorMessage);
+  return errorMessage === '';
+};
+
+// input 이벤트: 글자를 입력할 때마다 바로 검사
+formInputs.forEach((input) => {
+  input.addEventListener('input', () => {
+    validateField(input);
+    formSuccess.textContent = '';
+  });
+});
+
+// submit 이벤트: Send 버튼을 눌렀을 때
+contactForm.addEventListener('submit', (event) => {
+  event.preventDefault(); // 새로고침 막기
+
+  const results = formInputs.map((input) => validateField(input));
+  const isValid = results.every((result) => result === true);
+
+  if (!isValid) {
+    formSuccess.textContent = '';
+    return;
+  }
+
+  formSuccess.textContent = '메시지가 전송되었습니다. 감사합니다!';
+  contactForm.reset();
+});
