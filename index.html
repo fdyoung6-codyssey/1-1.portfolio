@@ -8,6 +8,109 @@
   <script src="js/main.js" defer></script>
 </head>
 <body>
-  <h1>연결 테스트</h1>
+
+  <!-- 머리글: 로고 + 메뉴 + 버튼들 -->
+  <header class="header">
+    <nav class="nav">
+      <a href="#hero" class="nav-logo">승주</a>
+
+      <ul class="nav-menu">
+        <li><a href="#about">About</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+
+      <div class="nav-buttons">
+        <button type="button" class="theme-toggle" aria-label="다크 모드 전환">🌙</button>
+        <button type="button" class="hamburger" aria-label="메뉴 열기">☰</button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 1. Hero: 인사말 + CTA 버튼 -->
+    <section id="hero" class="hero">
+      <p class="hero-greeting">Hello!</p>
+      <h1 class="hero-title">I am 승주.</h1>
+      <p class="hero-desc">디지털 리터러시와 AI를 가르치며 웹 개발을 배우고 있습니다.</p>
+      <div class="hero-buttons">
+        <a href="#projects" class="btn btn-primary">View Projects</a>
+        <a href="#contact" class="btn btn-secondary">Contact</a>
+      </div>
+    </section>
+
+    <!-- 2. About: 자기소개 + 프로필 이미지 -->
+    <section id="about" class="section about">
+      <h2 class="section-title">About Me</h2>
+      <div class="about-content">
+        <img src="images/profile.jpg" alt="웃으며 정면을 보고 있는 승주의 프로필 사진" class="about-img">
+        <div class="about-text">
+          <p>안녕하세요. 교육 콘텐츠를 만들고 가르치는 승주입니다.</p>
+          <p>코디세이 AI 올인원 과정에서 웹 개발을 처음부터 배우고 있습니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Skills: 기술 스택 목록 -->
+    <section id="skills" class="section skills">
+      <h2 class="section-title">Skills</h2>
+      <ul class="skills-list">
+        <li class="skill-item">HTML</li>
+        <li class="skill-item">CSS</li>
+        <li class="skill-item">JavaScript</li>
+        <li class="skill-item">Python</li>
+        <li class="skill-item">Git / GitHub</li>
+      </ul>
+    </section>
+
+    <!-- 4. Projects: GitHub API 카드가 들어갈 자리 -->
+    <section id="projects" class="section projects">
+      <h2 class="section-title">Projects</h2>
+      <!-- 로딩/에러/빈 상태 메시지가 표시될 곳 (7단계) -->
+      <div class="projects-status"></div>
+      <!-- 저장소 카드가 들어갈 곳 (7단계) -->
+      <div class="projects-grid"></div>
+    </section>
+
+    <!-- 5. Contact: 문의 폼 -->
+    <section id="contact" class="section contact">
+      <h2 class="section-title">Contact</h2>
+      <form class="contact-form" novalidate>
+        <div class="form-group">
+          <label for="name">이름</label>
+          <input type="text" id="name" name="name">
+          <p class="error-message"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="email">이메일</label>
+          <input type="email" id="email" name="email">
+          <p class="error-message"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="message">메시지</label>
+          <textarea id="message" name="message" rows="5"></textarea>
+          <p class="error-message"></p>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Send</button>
+        <p class="form-success"></p>
+      </form>
+    </section>
+  </main>
+
+  <!-- 6. Footer: 저작권 + 소셜 링크 -->
+  <footer class="footer">
+    <p>&copy; 2026 승주. All rights reserved.</p>
+    <ul class="social-links">
+      <li><a href="https://github.com/fdyoung6-codyssey" target="_blank" rel="noopener">GitHub</a></li>
+    </ul>
+  </footer>
+
+  <!-- 스크롤 탑 버튼 (4단계에서 동작 추가) -->
+  <button type="button" class="scroll-top" aria-label="맨 위로 이동">↑</button>
+
 </body>
 </html>
