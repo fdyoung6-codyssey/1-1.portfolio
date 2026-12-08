@@ -81,7 +81,11 @@ const themeToggle = document.querySelector('.theme-toggle');
 const THEME_KEY = 'theme'; // 로컬스토리지에 저장할 이름
 
 // 상태: 지금 테마. 저장된 값이 없으면 'light'
-let currentTheme = localStorage.getItem(THEME_KEY) || 'light';
+// 보너스: 컴퓨터(시스템)가 다크 모드인지 확인하는 도구
+const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+// 상태: ① 내가 고른 값 → ② 없으면 시스템 설정 → ③ 그것도 아니면 light
+let currentTheme = localStorage.getItem(THEME_KEY) || (systemDark.matches ? 'dark' : 'light');
 
 // 렌더링: 상태에 맞게 화면 바꾸기
 const applyTheme = (theme) => {
@@ -95,6 +99,14 @@ applyTheme(currentTheme); // 페이지가 열릴 때 저장된 테마 적용
 themeToggle.addEventListener('click', () => {
   currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
   localStorage.setItem(THEME_KEY, currentTheme);
+  applyTheme(currentTheme);
+});
+
+// 보너스: 사이트를 열어 둔 채 시스템 설정이 바뀌면 따라가기
+// (단, 내가 버튼으로 직접 고른 적이 있으면 내 선택을 우선)
+systemDark.addEventListener('change', (event) => {
+  if (localStorage.getItem(THEME_KEY)) return;
+  currentTheme = event.matches ? 'dark' : 'light';
   applyTheme(currentTheme);
 });
 
