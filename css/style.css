@@ -497,3 +497,64 @@ button {
   opacity: 1;
   transform: translateY(0);
 }
+
+/* =========================================
+   16. 프로젝트 상태 UI & 카드 내용 (7단계)
+   ========================================= */
+/* 로딩/에러/빈 상태 메시지 영역 */
+.projects-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+/* 로딩 스피너: 테두리 위쪽만 색을 다르게 하고 빙글빙글 돌리기 */
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 카드 안쪽 배치 */
+.project-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.project-name {
+  font-size: 1.2rem;
+  color: var(--color-primary);
+  word-break: break-all; /* 긴 저장소 이름 줄바꿈 */
+}
+
+.project-desc {
+  flex-grow: 1; /* 설명이 짧아도 카드 높이 맞추기 */
+  color: var(--color-text-sub);
+}
+
+.project-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  color: var(--color-text-sub);
+}
+
+.project-link {
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.project-link:hover {
+  text-decoration: underline;
+}

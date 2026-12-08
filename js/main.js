@@ -186,3 +186,93 @@ contactForm.addEventListener('submit', (event) => {
   formSuccess.textContent = '메시지가 전송되었습니다. 감사합니다!';
   contactForm.reset();
 });
+
+// =========================================
+// 7. GitHub API 연동 (상태 → 렌더링)
+// =========================================
+const GITHUB_USER = 'fdyoung6-codyssey';
+const API_URL = `https://api.github.com/users/${GITHUB_USER}/repos?sort=updated`;
+
+const projectsStatus = document.querySelector('.projects-status');
+const projectsGrid = document.querySelector('.projects-grid');
+
+// 상태: status는 'loading' | 'success' | 'error' | 'empty' 중 하나
+let projectsState = { status: 'loading', repos: [] };
+
+// 저장소 1개 → 카드 HTML 1개 (구조분해 할당 + 템플릿 리터럴)
+const createCard = ({ name, description, html_url, language, stargazers_count }) => `
+  <article class="project-card">
+    <h3 class="project-name">${name}</h3>
+    <p class="project-desc">${description ?? '설명이 없습니다.'}</p>
+    <div class="project-meta">
+      <span>${language ?? '기타'}</span>
+      <span>⭐ ${stargazers_count}</span>
+    </div>
+    <a href="${html_url}" class="project-link" target="_blank" rel="noopener">GitHub에서 보기 →</a>
+  </article>
+`;
+
+// 렌더링: 지금 상태에 맞는 화면 그리기
+const renderProjects = () => {
+  const { status, repos } = projectsState;
+  projectsGrid.innerHTML = '';
+
+  if (status === 'loading') {
+    projectsStatus.innerHTML = '<div class="spinner"></div><p>로딩 중...</p>';
+    return;
+  }
+
+  if (status === 'error') {
+    projectsStatus.innerHTML = `
+      <p>프로젝트를 불러올 수 없습니다.</p>
+      <button type="button" class="btn btn-secondary retry-btn">다시 시도</button>
+    `;
+    return;
+  }
+
+  if (status === 'empty') {
+    projectsStatus.innerHTML = '<p>표시할 프로젝트가 없습니다.</p>';
+    return;
+  }
+
+  // success
+  projectsStatus.innerHTML = '';
+  projectsGrid.innerHTML = repos.map(createCard).join('');
+};
+
+// 데이터 가져오기: 상태 바꾸고 → 렌더링
+const fetchProjects = async () => {
+  projectsState = { status: 'loading', repos: [] };
+  renderProjects();
+
+  try {
+    const response = await fetch(API_URL);
+
+    // 404(아이디 틀림), 403(요청 횟수 초과) 등은 에러로 처리
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
+    const data = await response.json();
+    const repos = data.filter((repo) => !repo.fork); // 내가 만든 저장소만
+
+    projectsState = {
+      status: repos.length === 0 ? 'empty' : 'success',
+      repos,
+    };
+  } catch (error) {
+    console.error('프로젝트 불러오기 실패:', error);
+    projectsState = { status: 'error', repos: [] };
+  }
+
+  renderProjects();
+};
+
+// 다시 시도 버튼은 나중에 생기는 요소라서, 부모에 이벤트를 걸어 둠
+projectsStatus.addEventListener('click', (event) => {
+  if (event.target.classList.contains('retry-btn')) {
+    fetchProjects();
+  }
+});
+
+fetchProjects(); // 페이지가 열리면 바로 실행
