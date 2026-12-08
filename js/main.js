@@ -184,19 +184,57 @@ formInputs.forEach((input) => {
 });
 
 // submit 이벤트: Send 버튼을 눌렀을 때
-contactForm.addEventListener('submit', (event) => {
+// 보너스: Formspree로 실제 메일 보내기
+const FORM_ENDPOINT = 'https://formspree.io/f/maejnldy';
+const submitBtn = contactForm.querySelector('button[type="submit"]');
+
+// 결과 문구 표시 (성공은 초록, 실패는 빨강)
+const showFormResult = (message, isError) => {
+  formSuccess.textContent = message;
+  formSuccess.classList.toggle('is-error', isError);
+};
+
+// submit 이벤트: Send 버튼을 눌렀을 때
+contactForm.addEventListener('submit', async (event) => {
   event.preventDefault(); // 새로고침 막기
 
+  // 1) 먼저 내가 만든 검사부터
   const results = formInputs.map((input) => validateField(input));
   const isValid = results.every((result) => result === true);
-
   if (!isValid) {
-    formSuccess.textContent = '';
+    showFormResult('', false);
     return;
   }
 
-  formSuccess.textContent = '메시지가 전송되었습니다. 감사합니다!';
-  contactForm.reset();
+  // 2) 상태: 보내는 중 (버튼 잠그기)
+  submitBtn.disabled = true;
+  submitBtn.textContent = '보내는 중...';
+  showFormResult('', false);
+
+  try {
+    // 3) Formspree로 보내기
+    const response = await fetch(FORM_ENDPOINT, {
+      method: 'POST',
+      body: new FormData(contactForm),          // 이름·이메일·메시지를 한 번에 담기
+      headers: { Accept: 'application/json' },  // 다른 페이지로 넘어가지 않고 결과만 받기
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
+    // 4) 성공
+    showFormResult('메시지가 전송되었습니다. 감사합니다!', false);
+    contactForm.reset();
+  } catch (error) {
+    // 5) 실패
+    console.error('메일 전송 실패:', error);
+    showFormResult('전송에 실패했습니다. 잠시 후 다시 시도해 주세요.', true);
+  } finally {
+    // 6) 성공이든 실패든 버튼 되돌리기
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Send';
+  }
 });
 
 // =========================================

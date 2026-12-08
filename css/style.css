@@ -610,3 +610,8 @@ button {
     opacity: 0;
   }
 }
+
+/* 보너스: 메일 전송 실패 문구는 빨간색 */
+.form-success.is-error {
+  color: var(--color-error);
+}
