@@ -199,6 +199,10 @@ const projectsGrid = document.querySelector('.projects-grid');
 // 상태: status는 'loading' | 'success' | 'error' | 'empty' 중 하나
 let projectsState = { status: 'loading', repos: [] };
 
+// 보너스: 필터 상태 ('all' = 전체)
+let currentFilter = 'all';
+const projectsFilter = document.querySelector('.projects-filter');
+
 // 저장소 1개 → 카드 HTML 1개 (구조분해 할당 + 템플릿 리터럴)
 const createCard = ({ name, description, html_url, language, stargazers_count }) => `
   <article class="project-card">
@@ -213,9 +217,30 @@ const createCard = ({ name, description, html_url, language, stargazers_count })
 `;
 
 // 렌더링: 지금 상태에 맞는 화면 그리기
+// 보너스: 저장소 언어 목록 → 필터 버튼 HTML
+const createFilterButtons = (repos) => {
+  const languages = repos.map((repo) => repo.language ?? '기타');
+  const uniqueLanguages = ['all', ...new Set(languages)]; // 중복 제거
+  return uniqueLanguages
+    .map((lang) => `
+      <button type="button" class="filter-btn ${lang === currentFilter ? 'active' : ''}" data-lang="${lang}">
+        ${lang === 'all' ? 'All' : lang}
+      </button>
+    `)
+    .join('');
+};
+
+// 보너스: 지금 필터에 맞는 저장소만 고르기
+const getVisibleRepos = (repos) => {
+  if (currentFilter === 'all') return repos;
+  return repos.filter((repo) => (repo.language ?? '기타') === currentFilter);
+};
+
+// 렌더링: 지금 상태에 맞는 화면 그리기
 const renderProjects = () => {
   const { status, repos } = projectsState;
   projectsGrid.innerHTML = '';
+  projectsFilter.innerHTML = '';
 
   if (status === 'loading') {
     projectsStatus.innerHTML = '<div class="spinner"></div><p>로딩 중...</p>';
@@ -235,9 +260,10 @@ const renderProjects = () => {
     return;
   }
 
-  // success
+  // success: 필터 버튼 + 필터에 맞는 카드만
   projectsStatus.innerHTML = '';
-  projectsGrid.innerHTML = repos.map(createCard).join('');
+  projectsFilter.innerHTML = createFilterButtons(repos);
+  projectsGrid.innerHTML = getVisibleRepos(repos).map(createCard).join('');
 };
 
 // 데이터 가져오기: 상태 바꾸고 → 렌더링
@@ -276,3 +302,12 @@ projectsStatus.addEventListener('click', (event) => {
 });
 
 fetchProjects(); // 페이지가 열리면 바로 실행
+
+// 보너스: 필터 버튼 클릭 → 필터 상태 변경 → 다시 그리기
+projectsFilter.addEventListener('click', (event) => {
+  const button = event.target.closest('.filter-btn');
+  if (!button) return; // 버튼이 아닌 빈 곳을 눌렀으면 무시
+
+  currentFilter = button.dataset.lang; // 상태 변경
+  renderProjects();                    // 렌더링
+});
