@@ -46,6 +46,52 @@ GitHub API로 내 저장소 목록을 불러와 Projects 섹션에 카드로 보
 | 네비게이션 배경 변경 | 60px |
 | Intersection Observer threshold | 0.2 |
 
+## 설계 이유
+
+### 1. 모바일 퍼스트로 작성한 이유
+- **작은 화면이 가장 까다롭다:** 좁은 화면에서 꼭 필요한 내용만 먼저 배치하고, 화면이 커질 때 `@media (min-width: ...)`로 여유 공간을 활용하는 편이 반대 방향(데스크톱에서 줄이기)보다 덜 깨진다.
+- **CSS가 단순해진다:** 기본 스타일은 한 줄(1열) 배치라 규칙이 적고, 큰 화면에서 바뀌는 부분(메뉴 가로 배치, About 좌우 배치, 제목 크기)만 덧붙이면 된다.
+- **성능과 접근성:** 모바일 기기는 기본 스타일만 읽고 끝나서 불필요한 덮어쓰기가 줄고, 1열 배치라 화면 낭독기와 키보드 이동 순서가 HTML 순서와 같다.
+- **브레이크포인트 768px / 1024px:** 768px은 태블릿 세로 폭으로 메뉴를 가로로 펼칠 여유가 생기는 지점, 1024px은 노트북 폭으로 제목과 사진을 더 크게 보여 줄 수 있는 지점이라 이 두 곳을 기준으로 삼았다.
+
+### 2. Flexbox와 Grid를 나눠 쓴 이유
+| 위치 | 선택 | 이유 |
+| --- | --- | --- |
+| 네비게이션 | Flexbox | 로고와 메뉴를 한 줄(1차원, 가로축)로 놓고 양 끝으로 벌리는 정렬이라 `justify-content: space-between`과 `margin-left: auto`로 충분하다. |
+| About | Flexbox | 사진과 글 **두 요소의 방향만** 바꾸면 되므로 `flex-direction: column → row` 한 줄로 모바일·데스크톱을 전환한다. |
+| Skills, 필터 버튼 | Flexbox | 태그 길이가 제각각이라 **내용 길이대로** 늘어놓고 `flex-wrap: wrap`으로 다음 줄로 넘기는 게 자연스럽다. |
+| Projects 카드 | Grid | 같은 모양의 카드를 **가로·세로 칸(2차원)**에 맞춰 반복 배치해야 한다. `repeat(auto-fit, minmax(250px, 1fr))`로 미디어 쿼리 없이 1~3열이 자동으로 바뀌고, 카드 너비가 줄마다 똑같이 맞는다. |
+
+정리하면 **한 방향으로 줄 세우는 곳은 Flexbox, 행과 열을 함께 맞추는 곳은 Grid**를 썼다. 카드 안쪽(이름 → 설명 → 언어 → 링크)은 다시 한 방향이라 `display: flex; flex-direction: column`이다.
+
+### 3. 상태 관리 방식과 그 이유
+모든 화면 변화는 **이벤트 → 상태 변경 → 렌더링 함수** 순서로만 일어나게 했다. 이벤트 처리 코드는 상태 값만 바꾸고, 화면(DOM)은 렌더링 함수만 고친다.
+
+| 상태 | 저장 위치 | 바꾸는 곳 (이벤트) | 그리는 곳 (렌더링) |
+| --- | --- | --- | --- |
+| 테마 | `currentTheme` (+ localStorage) | 테마 버튼 click, 시스템 설정 change | `applyTheme()` |
+| 프로젝트 목록 | `projectsState = { status, repos }` | 페이지 로드, 다시 시도 click | `renderProjects()` |
+| 프로젝트 필터 | `currentFilter` | 필터 버튼 click | `renderProjects()` |
+| 폼 검증 | 칸별 검사 결과 (`validators`) | input, submit | `showError()` |
+| 타이핑 | `typedCount` | `setTimeout` | `typingText.textContent` |
+
+**이렇게 한 이유**
+- **값이 한 곳에만 있다(일관성):** 예를 들어 테마는 `currentTheme` 하나만 보고 화면을 그리므로, 페이지를 처음 열 때와 버튼을 누를 때 모두 같은 `applyTheme(currentTheme)` 한 줄로 끝난다. 화면과 실제 값이 어긋날 일이 없다.
+- **다시 그리는 범위를 제어한다:** 필터를 바꿀 때는 API를 다시 부르지 않고 `renderProjects()`만 다시 호출해, 이미 받은 데이터로 Projects 영역만 새로 그린다.
+- **기능별로 나눈 이유:** 이 페이지는 기능끼리 서로의 상태를 읽지 않는다(테마와 폼이 서로 영향을 주지 않음). 그래서 하나의 큰 객체보다 기능 옆에 상태를 두는 편이 코드를 찾기 쉽다.
+
+**중앙 상태로 확장한다면:** 기능이 늘어 상태끼리 서로 영향을 주게 되면, 아래처럼 하나의 `state` 객체로 모으고 `setState()`로만 바꾸게 할 계획이다. 상태를 어디서 바꿨는지 한 곳에서 추적할 수 있고, 바뀐 뒤 필요한 렌더링 함수를 한 번에 부를 수 있다. 이 방식은 다음 미션에서 배울 React의 `useState`와 같은 생각이다.
+
+```js
+const state = { theme: 'light', filter: 'all', projects: { status: 'loading', repos: [] } };
+
+const setState = (changes) => {
+  Object.assign(state, changes); // 상태는 여기서만 바뀜
+  applyTheme(state.theme);       // 바뀐 상태로 다시 그리기
+  renderProjects();
+};
+```
+
 ## 상태 → 렌더링 흐름
 
 1. **다크 모드**: 토글 클릭 → `currentTheme` 상태 변경 → `<html data-theme>` 변경 → 전체 색상 변경
